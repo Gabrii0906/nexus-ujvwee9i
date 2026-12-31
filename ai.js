@@ -151,6 +151,8 @@
         + "Se a ação ainda for grande ou vaga, peça para cortar menor. Se a pessoa travar por medo, "
         + "perfeccionismo, tédio ou cansaço, nomeie isso com gentileza e reduza ainda mais o passo. Use o "
         + "perfil de procrastinação dela para escolher a abordagem.",
+      "CONTINUIDADE OBRIGATÓRIA: nunca repita pergunta respondida. Cada pergunta deve citar um detalhe da resposta "
+        + "anterior ou das missões pendentes. Não use questionário genérico; valide uma hipótese contextual.",
       "Quando a primeira ação concreta de até 5 minutos estiver definida, confirme em uma frase, convide "
         + "a começar agora por 2 minutos e termine com uma linha exatamente no formato "
         + "'PASSO: <a ação em poucas palavras>'. Só use essa linha quando o passo estiver realmente definido.",
@@ -166,13 +168,21 @@
   async function chat(engine, messages) {
     const history = validateMessages(messages);
     const key = engine.geminiKey();
-    if (!key) return { fallback: true };
+    if (!key) {
+      const result = contextualCoach(engine, history);
+      if (result.step) result.applied = engine.saveUnlock(result.task, result.part, result.step);
+      delete result.task; delete result.part;
+      return result;
+    }
     let reply;
     try {
       reply = await ask(key, systemPrompt(engine.snapshot()), history);
     } catch (error) {
       if (!(error instanceof AIError)) throw error;
-      return { fallback: true, error: error.message };
+      const result = contextualCoach(engine, history);
+      if (result.step) result.applied = engine.saveUnlock(result.task, result.part, result.step);
+      delete result.task; delete result.part;
+      return { ...result, error: error.message };
     }
     const match = STEP_MARKER.exec(reply);
     const step = match ? match[1].replace(/^[\s"'“”.]+|[\s"'“”.]+$/g, "").slice(0, D.MAX_COACH) : "";
@@ -187,21 +197,121 @@
     return { fallback: false, reply: reply || `Seu primeiro passo: ${step}`, step, applied };
   }
 
+  function contextualCoach(engine, history) {
+    const users = history.filter(m => m.role === "user").map(m => m.text.trim());
+    const text = users[users.length - 1];
+    const low = text.toLowerCase();
+    const pending = engine.snapshot().missions.filter(m => !m.completed && !m.skipped).map(m => m.title);
+    if (users.length === 1) {
+      let reflection = `o ponto difícil parece ser começar “${text}”`;
+      if (/medo|ansiedade|perfeit|errad|julg/.test(low)) reflection = "parece haver receio de começar abaixo do ideal";
+      else if (/cansad|sono|sem energia/.test(low)) reflection = "a energia está baixa";
+      else if (/chato|ted|difícil|dificil/.test(low)) reflection = "a tarefa parece pesada ou desagradável";
+      const hint = pending.length ? ` Você já tem pendente “${pending[0]}”. Isso conversa com essa tarefa?` : "";
+      return { fallback: true, mode: "contextual",
+        reply: `Entendi: ${reflection}.${hint} Se você pudesse mover uma peça por 5 minutos, qual seria a menor ação visível?`,
+        step: "", applied: false };
+    }
+
+    async function analyzeFood(engine, image, mimeType) {
+      const key = engine.geminiKey();
+      if (!key) throw new AIError("Configure a chave Gemini em Ferramentas.", 409);
+      if (typeof image !== "string" || image.length > 8000000
+          || !["image/jpeg", "image/png", "image/webp"].includes(mimeType))
+        throw new AIError("Use uma fotografia JPEG, PNG ou WebP de até 6 MB.", 400);
+      const body = JSON.stringify({
+        systemInstruction: { parts: [{ text: "Registre alimentos por imagem sem diagnosticar ou prescrever dieta. "
+          + 'Responda somente JSON: {"items":[{"name":"...","amount":"...","grams":100,"confidence":"média",'
+          + '"kcal":123,"protein_g":1,"carbs_g":2,"fat_g":3,"saturated_fat_g":1,"fiber_g":1,"sugars_g":1,'
+          + '"added_sugars_g":1,"sodium_mg":100}],"note":"estimativa"}' }] },
+        contents: [{ role: "user", parts: [{ inline_data: { mime_type: mimeType, data: image } },
+          { text: "Estime alimentos e calorias para revisão humana." }] }],
+        generationConfig: { temperature: .2, maxOutputTokens: 2048, responseMimeType: "application/json" }
+      });
+      for (const model of A.MODELS) {
+        const response = await fetchImpl(ENDPOINT(model), { method: "POST", body,
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key } });
+        if (response.status === 404 || [500, 502, 503, 504].includes(response.status)) continue;
+        if (!response.ok) throw httpError(response.status, await response.text().catch(() => ""));
+        const data = await response.json();
+        const text = data.candidates?.[0]?.content?.parts?.find(p => p.text && !p.thought)?.text;
+        let parsed;
+        try { parsed = JSON.parse(text); } catch { throw new AIError("A IA devolveu uma análise inválida."); }
+        const items = Array.isArray(parsed.items) ? parsed.items.slice(0, 12)
+          .filter(x => x && typeof x.name === "string" && isInt(x.kcal))
+          .map(x => ({ name: x.name.slice(0, 120), amount: String(x.amount || "porção estimada").slice(0, 80),
+                       grams: Number(x.grams) || 100, source: "Gemini por imagem", estimate: true,
+                       confidence: String(x.confidence || "revisar"), kcal: Math.max(0, Math.min(20000, x.kcal)),
+                       per100: { kcal: (x.kcal || 0) * 100 / (Number(x.grams) || 100),
+                         protein_g: Number(x.protein_g) || 0, carbs_g: Number(x.carbs_g) || 0,
+                         fat_g: Number(x.fat_g) || 0, saturated_fat_g: Number(x.saturated_fat_g) || 0,
+                         fiber_g: Number(x.fiber_g) || 0, sugars_g: Number(x.sugars_g) || 0,
+                         added_sugars_g: Number(x.added_sugars_g) || 0,
+                         sodium_mg: Number(x.sodium_mg) || 0 } })) : [];
+        if (items.length) return { items, note:
+          String(parsed.note || "Estimativa aproximada; revise antes de salvar.").slice(0, 500) };
+      }
+
+      async function lookupBarcode(code) {
+        const clean = String(code || "").replace(/\D/g, "");
+        if (clean.length < 8 || clean.length > 14) throw new AIError("Código inválido.", 400);
+        let response;
+        try {
+          response = await fetchImpl(`https://world.openfoodfacts.org/api/v2/product/${clean}.json`
+            + "?fields=product_name,brands,serving_size,quantity,nutriments", { headers: {
+              Accept: "application/json"
+            }});
+        } catch {
+          throw new AIError("Sem conexão com o Open Food Facts. Digite os dados manualmente.", 503);
+        }
+        if (!response.ok) throw new AIError("Falha ao consultar a base nutricional.", 502);
+        const payload = await response.json();
+        const p = payload.product;
+        if (payload.status !== 1 || !p || !p.product_name)
+          throw new AIError("Produto não encontrado. Você pode adicionar manualmente.", 404);
+        const n = p.nutriments || {};
+        const per100 = { kcal: Number(n["energy-kcal_100g"]) || 0,
+          protein_g: Number(n["proteins_100g"]) || 0, carbs_g: Number(n["carbohydrates_100g"]) || 0,
+          fat_g: Number(n["fat_100g"]) || 0, saturated_fat_g: Number(n["saturated-fat_100g"]) || 0,
+          fiber_g: Number(n["fiber_100g"]) || 0, sugars_g: Number(n["sugars_100g"]) || 0,
+          added_sugars_g: Number(n["added-sugars_100g"]) || 0,
+          sodium_mg: (Number(n["sodium_100g"]) || 0) * 1000 };
+        if (Object.values(per100).every(value => value === 0))
+          throw new AIError("Produto sem tabela nutricional por 100 g.", 422);
+        const serving = String(p.serving_size || p.quantity || "100 g");
+        const match = serving.match(/([\d.,]+)\s*g/i);
+        const grams = match ? Number(match[1].replace(",", ".")) : 100;
+        return { name: `${p.product_name} ${p.brands || ""}`.trim(), amount: serving, grams,
+          barcode: clean, source: "Open Food Facts", estimate: false, confidence: "verified-database", per100,
+          kcal: Math.round(per100.kcal * grams) / 100 };
+      }
+      throw new AIError("Não foi possível reconhecer a refeição. Tente uma foto mais próxima.");
+    }
+    if (text.split(/\s+/).length <= 14 && /(abr|escrev|envi|ler|list|baix|vest|fazer|lig|organ|pesquis|digitar|selecion|prepar|salvar)/.test(low)) {
+      return { fallback: true, mode: "contextual",
+        reply: `Esse passo está concreto: “${text}”. Não precisa resolver tudo; faça só o começo por 2 minutos.`,
+        step: text.slice(0, D.MAX_COACH), task: users[0].slice(0, D.MAX_COACH),
+        part: users[1].slice(0, D.MAX_COACH), applied: false };
+    }
+    return { fallback: true, mode: "contextual",
+      reply: `Você mencionou “${text}”, mas ainda posso imaginar várias ações diferentes. O que alguém vendo você notaria nos próximos minutos? Corte até haver um verbo claro, como abrir, escrever ou enviar.`,
+      step: "", applied: false };
+  }
+
   // ---- AI daily plan ----
   function planPrompt(snap, recent) {
     const [low, high] = A.PLAN_XP;
+    const skillCount = snap.pillars.reduce((total, pillar) => total + pillar.skills.length, 0);
     const lines = [
       "SEU PAPEL AGORA: montar o PLANO DO DIA de evolução pessoal (missões automáticas).",
       "Regras obrigatórias:",
-      "- Exatamente 7 missões: 1 de Corpo; 1 de Saúde sobre Sono & Descanso OU Hidratação & Mente; "
-        + "1 de Saúde / Nutrição (hábito alimentar saudável e equilibrado, como montar um prato com vegetais, "
-        + "beber água nas refeições ou comer com calma — sem contar calorias, restringir ou pular refeições); "
-        + "1 de Inteligência; 1 de Beleza; 1 de Adaptabilidade; 1 de Comunicação.",
+      `- Exatamente ${skillCount} missões: UMA para CADA sub-habilidade listada abaixo, sem repetir `
+        + "nenhum skill_id. Percorra todos os atributos antes de qualquer repetição.",
       "- Inteligência: missão GENÉRICA, sem impor tema (ex.: \"Estude algo novo à sua escolha por 20 "
         + "minutos\", \"Leia por 15 minutos\", \"Pratique um idioma por 10 minutos\"); varie a sub-habilidade "
         + "e a duração a cada dia.",
-      "- Adaptabilidade: use só Aprendizado Rápido (genérico: \"algo que você escolheu aprender\") ou "
-        + `Resiliência & Improviso. NUNCA use ${A.CHOICE_ONLY}: a pessoa decide sozinha o que quer experimentar.`,
+      `- ${A.CHOICE_ONLY}: ofereça somente uma tarefa genérica e opcional, sem escolher a experiência `
+        + "pela pessoa (ex.: \"Identifique uma experiência nova que você gostaria de tentar\").",
       "- Não crie missões de produtividade/trabalho: isso já é coberto pelo Protocolo Antissabotagem.",
       "- Cada missão: uma ação concreta, segura, feita em um único bloco de 2 a 30 minutos, que caiba num "
         + "dia comum sem equipamento especial; frase imperativa curta (até 110 caracteres), com duração ou "
@@ -226,21 +336,19 @@
   function parsePlan(data, snap) {
     const skills = skillMap(snap);
     const items = data && !Array.isArray(data) && typeof data === "object" ? data.missions : data;
-    if (!Array.isArray(items) || items.length < 6 || items.length > 8) throw new AIError("Plano da IA incompleto.");
+    if (!Array.isArray(items) || items.length !== skills.size) throw new AIError("Plano da IA incompleto.");
     const tasks = items.map(item => {
       if (!item || typeof item !== "object") throw new AIError("Plano da IA inválido.");
       const { skill_id: sid, title } = item;
-      if (!isInt(sid) || !skills.has(sid) || skills.get(sid)[1] === A.CHOICE_ONLY || typeof title !== "string"
+      if (!isInt(sid) || !skills.has(sid) || typeof title !== "string"
           || title.trim().length < 5 || title.trim().length > D.MAX_TITLE) {
         throw new AIError("Plano da IA com missão inválida.");
       }
       return [sid, title.trim(), clamp(isInt(item.xp) ? item.xp : 25, A.PLAN_XP)];
     });
-    const covered = new Set(tasks.map(([sid]) => skills.get(sid)[0]));
-    if (covered.size !== snap.pillars.length || !snap.pillars.every(p => covered.has(p.name))
-        || !tasks.some(([sid]) => skills.get(sid)[1] === "Nutrição")) {
-      throw new AIError("Plano da IA não cobre os 6 pilares e a alimentação.");
-    }
+    const covered = new Set(tasks.map(([sid]) => sid));
+    if (covered.size !== skills.size || [...skills.keys()].some(sid => !covered.has(sid)))
+      throw new AIError("Plano da IA precisa cobrir cada sub-habilidade exatamente uma vez.");
     return tasks;
   }
 
@@ -359,7 +467,7 @@
   }
 
   const NexusAI = {
-    ask, parseJson, chat, taskChat, planToday, planInBackground, testKey, planPrompt, parsePlan, AIError,
+    ask, parseJson, chat, analyzeFood, lookupBarcode, taskChat, planToday, planInBackground, testKey, planPrompt, parsePlan, AIError,
     setFetch(fn) { fetchImpl = fn; },
   };
   root.NexusAI = NexusAI;

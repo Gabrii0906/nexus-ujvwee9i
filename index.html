@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-180.png">
   <title>NEXUS OS // EVOLUÇÃO HUMANA</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; img-src 'self' blob: data:; connect-src 'self' https://generativelanguage.googleapis.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; img-src 'self' blob: data:; connect-src 'self' https://generativelanguage.googleapis.com https://world.openfoodfacts.org; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'">
   <meta name="referrer" content="no-referrer">
   <script src="data.js"></script>
   <script src="engine.js"></script>
@@ -67,6 +67,12 @@
     textarea { min-height: 220px; resize: vertical; }
     label { display: block; margin: 10px 0; color: var(--muted); font-weight: 600; }
     .message { min-height: 1.3em; color: #FF8A8A; }
+    .penalty { border: 1px solid #FF8A8A55; border-radius: 10px; padding: 8px 10px; margin: 8px 0;
+               background: #FF3B3B12; color: #FF8A8A; font-size: .85rem; }
+    .penalty summary { cursor: pointer; font-weight: 700; }
+    .penalty ul { margin: 6px 0 0; padding-left: 18px; }
+    .risk { color: #FF8A8A; margin: 4px 0; }
+    .meta .loss { color: #FF8A8A; }
     .status { font-size: .8rem; min-height: 1.2em; margin-bottom: 4px; }
     .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 4px 0 8px; }
     .bar > i { display: block; height: 100%; width: var(--w, 0%); background: var(--orange); border-radius: inherit; }
@@ -132,6 +138,52 @@
     .ico.on { background: var(--orange); }
     .quote { margin-top: 6px; font-size: .78rem; text-align: left; background: #fff; color: var(--ink);
              border-radius: 8px; padding: 8px; max-height: 7em; overflow: hidden; overflow-wrap: anywhere; }
+    .workout-day { margin-bottom: 14px; }
+    .workout-day h2 { margin: 0; font-size: 1.12rem; }
+    .exercise { border-top: 1px solid var(--line); padding: 11px 0; }
+    .exercise h3 { margin: 0 0 4px; font-size: 1rem; }
+    .exercise.done h3 { color: var(--green); text-decoration: line-through; }
+    .exercise p { margin: 4px 0; }
+    .recovery { border-left: 3px solid var(--green); }
+    .video-link { display: inline-flex; margin-top: 6px; color: var(--orange); font-weight: 700; text-decoration: none; }
+    .demo-stage { width: 100%; min-height: 240px; display: grid; place-items: center; background: #101012;
+                  border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .demo-stage svg { width: min(100%, 420px); height: 250px; }
+    .demo-stage .limb { stroke: var(--orange); stroke-width: 10; stroke-linecap: round; fill: none; }
+    .demo-stage .torso { stroke: #fff; } .demo-stage .joint { fill: var(--orange); }
+    .demo-stage .body { transform-origin: 210px 190px; }
+    .demo-stage[data-kind="squat"] .body, .demo-stage[data-kind="wall"] .body { animation: squat 1.8s ease-in-out infinite; }
+    .demo-stage[data-kind="push"] .body, .demo-stage[data-kind="plank"] .body, .demo-stage[data-kind="climb"] .body,
+    .demo-stage[data-kind="pike"] .body, .demo-stage[data-kind="row"] .body { animation: push 1.8s ease-in-out infinite; }
+    .demo-stage[data-kind="lunge"] .body, .demo-stage[data-kind="walk"] .body { animation: lunge 1.8s ease-in-out infinite; }
+    .demo-stage[data-kind="bridge"] .body, .demo-stage[data-kind="superman"] .body, .demo-stage[data-kind="side"] .body,
+    .demo-stage[data-kind="reverse"] .body, .demo-stage[data-kind="deadbug"] .body { animation: bridge 1.8s ease-in-out infinite; }
+    .demo-stage[data-kind="dip"] .body { animation: dip 1.8s ease-in-out infinite; }
+    .demo-stage[data-kind="calf"] .body, .demo-stage[data-kind="hang"] .body, .demo-stage[data-kind="curl"] .body,
+    .demo-stage[data-kind="mobility"] .body { animation: pulse 1.8s ease-in-out infinite; }
+    @keyframes squat { 50% { transform: translateY(28px) rotate(-4deg); } }
+    @keyframes push { 50% { transform: translateY(22px); } }
+    @keyframes lunge { 50% { transform: translate(-22px, 20px) rotate(3deg); } }
+    @keyframes bridge { 50% { transform: translateY(-18px) rotate(-6deg); } }
+    @keyframes dip { 50% { transform: translateY(32px); } }
+    @keyframes pulse { 50% { transform: scaleY(.93); } }
+    .food-item { display: grid; grid-template-columns: 1fr 90px 72px; gap: 6px; margin: 6px 0; }
+    .food-item input { margin: 0; min-width: 0; }
+    .nutrition-warning { padding: 10px; border: 1px solid #FF6A1355; border-radius: 10px; color: var(--muted); }
+    .calorie-number { font-size: 2rem; font-weight: 800; }
+    .food-item { grid-template-columns: 1fr 88px 72px; }
+    .food-nutrients { grid-template-columns: repeat(3, minmax(0, 1fr)); display: grid; gap: 6px; margin: 4px 0 10px; }
+    .food-nutrients label { font-size: .72rem; margin: 0; color: var(--muted); }
+    .food-nutrients input { margin-top: 2px; }
+    .source-badge { display: inline-block; border: 1px solid var(--line); border-radius: 999px;
+                    padding: 2px 7px; font-size: .72rem; margin: 4px 0; }
+    #barcode-preview { max-height: 220px; border-radius: 12px; width: 100%; object-fit: cover; }
+    .meal-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 12px; }
+    .meal-tabs button[aria-selected="true"] { background: var(--orange); }
+    .nutrition-day-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .nutrition-day { aspect-ratio: 1; border-radius: 10px; display: grid; place-items: center;
+                     background: #342326; color: #fff; font-weight: 700; font-size: .8rem; }
+    .nutrition-day.ok { background: #16442D; color: var(--green); }
 
     .apps { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 12px; margin-top: 26px; }
     .app { position: relative; display: block; width: 100%; min-height: 122px; margin: 0; padding: 28px 14px 14px;
@@ -260,6 +312,11 @@
         <p id="day-sub" class="muted"></p>
         <div class="bar" aria-hidden="true"><i id="program-bar"></i></div>
         <p id="daily" class="small"></p>
+        <details id="penalty" class="penalty" hidden>
+          <summary id="penalty-sum"></summary>
+          <ul id="penalty-list"></ul>
+        </details>
+        <p id="risk" class="small risk"></p>
         <div class="session-card">
           <div><strong id="session-title">Sessão de 9 min</strong><small id="session-sub" class="muted"></small></div>
           <div class="row">
@@ -307,6 +364,75 @@
         </div>
       </section>
 
+      <section data-view="calisthenics" hidden>
+        <h1>Calistenia</h1>
+        <p class="muted">Rotina semanal com peso corporal, recuperação e alternativas por nível.</p>
+        <p id="workout-summary" class="small accent"></p>
+        <div id="workout-list"></div>
+        <p class="muted small">Mapa muscular e biblioteca usados como referência: MuscleWiki. Instruções deste plano são originais; pare diante de dor, tontura ou falta de estabilidade.</p>
+      </section>
+
+      <dialog id="exercise-demo" aria-labelledby="demo-title">
+        <h2 id="demo-title">Demonstração</h2>
+        <div id="demo-stage" class="demo-stage">
+          <svg viewBox="0 0 420 260" aria-label="Demonstração animada do movimento" role="img">
+            <line x1="30" y1="225" x2="390" y2="225" stroke="#3A3A3E" stroke-width="3"/>
+            <g class="body">
+              <circle class="joint" cx="210" cy="65" r="22"/>
+              <line class="limb torso" x1="210" y1="88" x2="210" y2="155"/>
+              <line class="limb arm-left" x1="210" y1="105" x2="165" y2="145"/>
+              <line class="limb arm-right" x1="210" y1="105" x2="255" y2="145"/>
+              <line class="limb leg-left" x1="210" y1="155" x2="175" y2="218"/>
+              <line class="limb leg-right" x1="210" y1="155" x2="245" y2="218"/>
+            </g>
+          </svg>
+        </div>
+        <p id="demo-cue" class="accent"></p>
+        <p class="muted small">Animação offline para reconhecer o padrão do movimento. Use a descrição do exercício como principal referência e pare diante de dor.</p>
+        <button id="demo-close" type="button">Fechar</button>
+      </dialog>
+
+      <section data-view="nutrition" hidden>
+        <h1>Alimentação</h1>
+        <p id="nutrition-total" class="calorie-number accent"></p>
+        <p id="nutrition-difference" class="small muted"></p>
+        <div class="meal-tabs" role="tablist" aria-label="Refeições">
+          <button type="button" data-meal="breakfast">Café</button>
+          <button type="button" data-meal="lunch">Almoço</button>
+          <button type="button" data-meal="dinner">Jantar</button>
+          <button type="button" data-meal="snacks">Lanches</button>
+        </div>
+        <div class="row">
+          <label>Limite diário <input id="nutrition-limit" type="number" min="500" max="10000" step="1" inputmode="numeric"></label>
+          <button id="nutrition-limit-save" type="button">Salvar limite</button>
+        </div>
+        <div class="card">
+          <h2>Código de barras</h2>
+          <p class="muted small">Fotografe o código ou digite os números. iOS/Chrome podem usar o leitor integrado quando suportado.</p>
+          <input id="barcode-photo" type="file" accept="image/*" capture="environment">
+          <img id="barcode-preview" alt="Prévia do código de barras" hidden>
+          <div class="row">
+            <input id="barcode-code" inputmode="numeric" pattern="[0-9]*" placeholder="EAN / UPC (8 a 14 dígitos)">
+            <button id="barcode-lookup" type="button">Buscar produto</button>
+          </div>
+        </div>
+        <p id="food-note" class="muted small"></p>
+        <div id="food-review" class="card">
+          <h2>Adicionar produtos</h2>
+          <p class="muted small">Informe o produto e os valores nutricionais da porção informada. Produtos do código vêm da Open Food Facts.</p>
+          <div id="food-items"></div>
+          <button id="food-add" type="button">+ Alimento</button>
+          <button id="food-save" class="primary" type="button">Registrar itens da refeição</button>
+        </div>
+        <p class="nutrition-warning small">O total serve para organização, não para diagnóstico. Exceder uma meta não causa um efeito corporal imediato previsível. Não compense com jejum, treino excessivo ou restrição; não há perda de XP alimentar.</p>
+        <h2>Refeições de hoje</h2>
+        <div id="meal-history"></div>
+        <h2>Progresso diário</h2>
+        <p class="small muted">Verde: dentro da meta. Vermelho: acima da meta. Dias sem registro não aparecem.</p>
+        <div id="nutrition-days" class="nutrition-day-grid"></div>
+        <p id="nutrition-message" class="message" role="alert"></p>
+      </section>
+
       <section data-view="rating" hidden>
         <h1>Meu Rating</h1>
         <p class="muted">Seu rating reflete seu estilo de vida atual. Suba completando as tarefas todos os dias.</p>
@@ -336,6 +462,8 @@
             <strong>Modo Foco</strong><small>Blocos de 2 e 15 minutos</small></button>
           <button id="app-journal" class="app" type="button"><span class="ico" aria-hidden="true">✎</span>
             <strong>Diário</strong><small id="app-journal-sub"></small></button>
+          <button id="app-nutrition" class="app" type="button"><span class="ico" aria-hidden="true">◉</span>
+            <strong>Alimentação</strong><small id="app-nutrition-sub"></small></button>
           <button id="app-assessment" class="app" type="button"><span class="ico" aria-hidden="true">◎</span>
             <strong>Autoavaliação</strong><small id="app-assessment-sub"></small></button>
           <button id="app-protocol" class="app" type="button"><span class="ico" aria-hidden="true">⚑</span>
@@ -499,6 +627,7 @@
     <button type="button" data-go="journey"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Jornada</button>
     <button type="button" data-go="journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4zM14 7l3 3"/></svg>Diário</button>
     <button type="button" data-go="today" class="center"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 5v3M5 10l2 2M19 10l-2 2"/></svg>Hoje</button>
+    <button type="button" data-go="calisthenics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/></svg>Treino</button>
     <button type="button" data-go="rating"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Rating</button>
     <button type="button" data-go="apps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>Ferramentas</button>
   </nav>
@@ -512,6 +641,7 @@
     const fmt = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
     const dateFmt = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", year: "numeric" });
     const HERO_XP_PER_LEVEL = 250;
+    const MAX_LEVEL = 1000;
     // Standalone build (GitHub Pages): data and AI run on the phone through engine.js, no PC needed.
     const OFFLINE = !!window.NexusEngine;
     const OFFLINE_URL = "https://gabrii0906.github.io/nexus-ujvwee9i/";
@@ -537,6 +667,8 @@
     let sessionStart = 0;       // epoch ms of the 9-min session start; 0 = not running
     let sessionTick = null;
     let coachAnswers = [];
+    let foodDraft = [];
+    let mealType = "breakfast";
     let coachNudged = false;
     let coachDeadline = 0;
     let coachTick = null;
@@ -589,6 +721,10 @@
     }
 
     function report(error, target = "message") {
+      if (OFFLINE) {
+        $(target).textContent = error.message || "Não foi possível concluir a operação local.";
+        return;
+      }
       networkError = !error.status;
       if (error.status === 401) {
         state = null;
@@ -604,9 +740,10 @@
         return;
       }
       $("connection").textContent = error.status && error.status !== 401
-        ? "Mobile Link // conectado" : "Mobile Link // sem conexão";
+        ? "Mobile Link // conectado" : "Aplicativo vinculado ao PC // sem conexão";
       $(target).textContent = error.status ? error.message
-        : "Não foi possível falar com o PC. Confirme a rede Wi-Fi e se o NEXUS OS está aberto.";
+        : "Este ícone foi instalado pelo Mobile Link do PC. Para usar somente no celular, abra "
+          + "gabrii0906.github.io/nexus-ujvwee9i/ no Safari e reinstale pela Tela de Início.";
     }
 
     // Without a saved code (e.g. the Home Screen icon, which on iOS has storage separate from
@@ -781,7 +918,7 @@
     }
 
     function radar(pillars) {
-      const scale = Math.max(5, Math.ceil(Math.max(...pillars.map(p => p.level)) / 5) * 5);
+      const scale = Math.min(MAX_LEVEL, Math.max(5, Math.ceil(Math.max(...pillars.map(p => p.level)) / 5) * 5));
       const point = (i, radius) => {
         const angle = i * Math.PI / 3 - Math.PI / 2;
         return [170 + Math.cos(angle) * radius, 144 + Math.sin(angle) * radius];
@@ -801,6 +938,7 @@
         points: pillars.map((pillar, i) => point(i, 100 * pillar.level / scale).join(",")).join(" "),
         class: "radar-fill"
       });
+      svg("text", { x: 4, y: 296, "text-anchor": "start" }, `ESCALA 0–${scale} · NÍVEL MÁX. ${MAX_LEVEL}`);
     }
 
     function action(label, handler, style = "") {
@@ -885,9 +1023,15 @@
       });
     }
 
+    function skipMission(mission) {
+      if (!confirm(`Pular hoje: “${mission.title}”?\nA tarefa não dará XP e não gerará penalidade.`)) return;
+      mutate(() => api("/api/skip", "POST", { mission_id: mission.id }));
+    }
+
     function missionCard(mission) {
       const [icon, hue] = look(mission.pillar);
-      const card = node("article", "", mission.completed ? "mission completed" : "mission");
+      const settled = mission.completed || mission.skipped;
+      const card = node("article", "", settled ? "mission completed" : "mission");
       card.dataset.icon = icon;
       card.style.setProperty("--hue", hue);
       const top = node("div", "", "row between");
@@ -895,28 +1039,47 @@
       const meta = node("p", "", "meta");
       meta.append(node("span", mission.generated ? "↻ Hoje" : "↻ Todo dia"),
                   node("span", `▮ ${mission.pillar} / ${mission.skill}`));
+      if (!mission.completed) meta.append(node("span", `⚠ −${mission.xp} XP se não fizer`, "loss"));
       card.append(top, node("h3", mission.title), meta);
-      if (mission.completed) {
-        card.append(node("p", "✓ Concluída hoje", "meta synced"));
+      if (settled) {
+        card.append(node("p", mission.completed ? "✓ Concluída hoje" : "↪ Pulada hoje · sem penalidade",
+                           mission.completed ? "meta synced" : "meta"));
       } else {
         const actions = node("div", "", "actions");
         actions.append(action("✓ Feito", () => mutate(() => api("/api/complete", "POST", { mission_id: mission.id })), "done"),
-                       mission.generated ? action("Pular", () => removeMission(mission), "skip")
-                                         : action("▶ Focar", () => openFocus(mission)));
+                       action("Pular hoje", () => skipMission(mission), "skip"),
+                       action("▶ Focar", () => openFocus(mission)));
         card.append(actions);
       }
       const links = node("div", "", "links");
-      if (!mission.completed && mission.generated) links.append(action("▶ Focar", () => openFocus(mission)));
-      if (!mission.generated) {
+      if (!settled && mission.generated) links.append(action("▶ Focar", () => openFocus(mission)));
+      if (!mission.generated && !settled) {
         links.append(action("Editar", () => edit(mission)), action("Excluir", () => removeMission(mission), "danger"));
       }
       if (links.childElementCount) card.append(links);
       return card;
     }
 
+    // Penalty charged at today's rollover + XP still at risk if today's tasks are left undone.
+    function renderPenalty(next) {
+      const charged = next.penalty || { xp: 0, missed: 0, absent_days: 0, items: [] };
+      const shown = charged.missed + charged.absent_days > 0;
+      $("penalty").hidden = !shown;
+      if (shown) {
+        const parts = [];
+        if (charged.missed) parts.push(`${charged.missed} tarefa(s) não cumprida(s)`);
+        if (charged.absent_days) parts.push(`${charged.absent_days} dia(s) sem abrir o app`);
+        $("penalty-sum").textContent = `⚠ PENALIDADE: −${charged.xp} XP · ${parts.join(" · ")}`;
+        $("penalty-list").replaceChildren(...charged.items.map(item =>
+          node("li", `${item.day.slice(8, 10)}/${item.day.slice(5, 7)} · ${item.title} · −${item.xp} XP`)));
+      }
+      const risk = next.missions.filter(m => !m.completed && !m.skipped).reduce((total, m) => total + m.xp, 0);
+      $("risk").textContent = risk ? `Em risco hoje: −${risk} XP se as tarefas pendentes não forem feitas até 23:59.` : "";
+    }
+
     function renderMissions() {
-      const todo = state.missions.filter(mission => !mission.completed);
-      const done = state.missions.filter(mission => mission.completed);
+      const todo = state.missions.filter(mission => !mission.completed && !mission.skipped);
+      const done = state.missions.filter(mission => mission.completed || mission.skipped);
       $("count-todo").textContent = todo.length;
       $("count-done").textContent = done.length;
       $("tab-todo").setAttribute("aria-selected", String(missionTab === "todo"));
@@ -927,6 +1090,126 @@
         $("missions").append(node("p", missionTab === "todo" ? "Tudo feito por hoje. 🔥"
           : "Nada concluído ainda. Comece pelo menor passo.", "muted"));
       }
+    }
+
+    function renderCalisthenics() {
+      const cal = state.calisthenics;
+      if (!cal) return;
+      $("workout-summary").textContent =
+        `${cal.completed}/${cal.total} exercícios concluídos · ${Math.round(cal.progress * 100)}% da semana`;
+      $("workout-list").replaceChildren(...cal.days.map(day => {
+        const card = node("article", "", `card workout-day${day.recovery ? " recovery" : ""}`);
+        card.append(node("h2", `${day.name} · ${day.focus}`),
+                    node("p", day.date.split("-").reverse().join("/"), "muted small"));
+        if (!day.exercises.length) {
+          card.append(node("p", "Descanso completo. Priorize sono, alimentação e caminhada leve opcional."));
+          return card;
+        }
+        for (const exercise of day.exercises) {
+          const item = node("section", "", `exercise${exercise.completed ? " done" : ""}`);
+          item.append(node("h3", exercise.name),
+                      node("p", `${exercise.prescription} · ${exercise.muscle}`, "small accent"),
+                      node("p", exercise.instruction),
+                      node("p", `Mais fácil: ${exercise.easier}`, "small muted"),
+                      node("p", `Mais difícil: ${exercise.harder}`, "small muted"),
+                      node("a", "▶ Ver demonstração no MuscleWiki", "video-link"),
+                      action(exercise.completed ? "✓ Concluído · desmarcar" : "✓ Concluir exercício",
+                        () => mutate(() => api("/api/calisthenics/toggle", "POST",
+                          { day: day.date, exercise_id: exercise.id })), exercise.completed ? "" : "primary"));
+          const video = item.querySelector("a.video-link");
+          video.href = exercise.video_url;
+          video.target = "_blank";
+          video.rel = "noopener noreferrer";
+          card.append(item);
+        }
+        return card;
+      }));
+    }
+
+    function renderNutrition() {
+      if (!state.nutrition) return;
+      const n = state.nutrition;
+      $("nutrition-limit").value = n.limit;
+      $("nutrition-total").textContent = `${n.consumed} kcal / ${n.limit} kcal`;
+      $("nutrition-difference").textContent = n.over
+        ? `${n.over} kcal acima da referência · nenhuma penalidade de XP aplicada`
+        : `${Math.max(0, n.remaining)} kcal restantes na referência diária`;
+      $("app-nutrition-sub").textContent = `${n.consumed}/${n.limit} kcal hoje`;
+      const mealNames = { breakfast: "Café da manhã", lunch: "Almoço", dinner: "Jantar", snacks: "Lanches" };
+      const visibleMeals = n.meals.filter(meal => (meal.meal_type || "snacks") === mealType);
+      $("meal-history").replaceChildren(...visibleMeals.map(meal => {
+        const card = node("article", "", "card");
+        card.append(node("strong",
+          `${mealNames[meal.meal_type] || "Lanches"} · ${meal.created_at.slice(11, 16)} · ${meal.total_kcal} kcal`));
+        meal.items.forEach(item => card.append(node("p",
+          `${item.name} · ${item.amount} · ${item.kcal} kcal · P ${item.protein_g ?? "?"}g · C ${item.carbs_g ?? "?"}g · G ${item.fat_g ?? "?"}g`,
+          "muted small"), node("p", item.estimate ? "Estimativa de imagem" : `Fonte: ${item.source}`, "small")));
+        return card;
+      }));
+      if (!visibleMeals.length) $("meal-history").append(
+        node("p", `Nenhum item em ${mealNames[mealType].toLowerCase()}.`, "muted"));
+      $("nutrition-days").replaceChildren(...(n.history || []).map(day => {
+        const cell = node("div", day.day.slice(8, 10), `nutrition-day${day.completed ? " ok" : ""}`);
+        cell.title = `${day.day.split("-").reverse().join("/")} · ${day.consumed} kcal · `
+          + (day.completed ? "dentro da meta" : "acima da meta")
+          + (day.settled ? ` · ${day.xp_delta >= 0 ? "+" : ""}${day.xp_delta} XP Saúde` : " · fechado amanhã");
+        return cell;
+      }));
+      if (!foodDraft.length) {
+        foodDraft.push({ name: "", amount: "porção", grams: 100, kcal: 0, estimate: true,
+          confidence: "manual", source: "manual", per100: { kcal: 0, protein_g: 0, carbs_g: 0,
+          fat_g: 0, saturated_fat_g: 0, fiber_g: 0, sugars_g: 0, added_sugars_g: 0, sodium_mg: 0 } });
+        renderFoodReview();
+      }
+    }
+
+    function renderFoodReview() {
+      $("food-review").hidden = false;
+      $("food-items").replaceChildren(...foodDraft.map((item, index) => {
+        if (!item.per100) item.per100 = { kcal: item.kcal || 0, protein_g: 0, carbs_g: 0, fat_g: 0,
+          saturated_fat_g: 0, fiber_g: 0, sugars_g: 0, sodium_mg: 0 };
+        if (!item.grams) item.grams = 100;
+        const row = node("div", "", "food-item");
+        const name = node("input"); name.value = item.name; name.placeholder = "Alimento";
+        const amount = node("input"); amount.value = item.amount; amount.placeholder = "Porção";
+        const grams = node("input"); grams.type = "number"; grams.min = "1"; grams.value = item.grams;
+        grams.title = "gramas";
+        name.addEventListener("input", () => { foodDraft[index].name = name.value; });
+        amount.addEventListener("input", () => { foodDraft[index].amount = amount.value; });
+        grams.addEventListener("input", () => { foodDraft[index].grams = Number(grams.value); recalcFood(index); });
+        row.append(name, amount, grams);
+        const badge = node("p", item.estimate ? `Estimativa por imagem · confiança ${item.confidence || "revisar"}`
+          : `${item.source || "Base nutricional"} · dado verificado`, "source-badge");
+        const nutrients = node("div", "", "food-nutrients");
+        for (const [key, labelText] of Object.entries({ kcal: "kcal", protein_g: "Proteína g",
+          carbs_g: "Carb. g", fat_g: "Gord. g", saturated_fat_g: "Sat. g", fiber_g: "Fibra g",
+          sugars_g: "Açúcar total g", added_sugars_g: "Açúcar adic. g", sodium_mg: "Sódio mg" })) {
+          const field = node("label", labelText);
+          const input = node("input"); input.type = "number"; input.min = "0"; input.step = "0.1";
+          input.value = item.per100[key] ?? 0; input.title = `${labelText} por 100 g`;
+          input.addEventListener("input", () => { item.per100[key] = Number(input.value); recalcFood(index); });
+          field.append(input); nutrients.append(field);
+        }
+        const wrap = node("div");
+        wrap.append(row, badge, nutrients);
+        return wrap;
+      }));
+    }
+
+    function recalcFood(index) {
+      const item = foodDraft[index];
+      const factor = Math.max(0, Number(item.grams) || 0) / 100;
+      for (const key of ["kcal", "protein_g", "carbs_g", "fat_g", "saturated_fat_g",
+                       "fiber_g", "sugars_g", "added_sugars_g", "sodium_mg"]) {
+        item[key] = Math.round((Number(item.per100?.[key]) || 0) * factor * 100) / 100;
+      }
+    }
+
+    function openExerciseDemo(exercise) {
+      $("demo-title").textContent = `${exercise.name} · demonstração offline`;
+      $("demo-cue").textContent = exercise.demo_cue;
+      $("demo-stage").dataset.kind = exercise.demo_type;
+      $("exercise-demo").showModal();
     }
 
     function rateCard(title, value, chip, fraction, overall = false) {
@@ -943,11 +1226,13 @@
       $("rate-self").setAttribute("aria-selected", String(ratingTab === "self"));
       const cards = [];
       if (ratingTab === "now") {
-        const progress = (hero.xp - (hero.next_level_xp - HERO_XP_PER_LEVEL)) / HERO_XP_PER_LEVEL;
-        cards.push(rateCard("✦ Geral · nível do herói", String(hero.level), hero.rank, progress, true));
+        const progress = hero.level >= MAX_LEVEL ? 1
+          : (hero.xp - (hero.next_level_xp - HERO_XP_PER_LEVEL)) / HERO_XP_PER_LEVEL;
+        cards.push(rateCard("✦ Geral · nível do herói", `${hero.level}/${MAX_LEVEL}`, hero.rank, progress, true));
         for (const pillar of pillars) {
-          const progress = pillar.skills.reduce((sum, skill) => sum + skill.xp % 100, 0) / (pillar.skills.length * 100);
-          cards.push(rateCard(`${look(pillar.name)[0]} ${pillar.name}`, fmt.format(pillar.level),
+          const progress = pillar.skills.reduce((sum, skill) => sum + (skill.level >= MAX_LEVEL ? 100 : skill.xp % 100), 0)
+            / (pillar.skills.length * 100);
+          cards.push(rateCard(`${look(pillar.name)[0]} ${pillar.name}`, `${fmt.format(pillar.level)}/${MAX_LEVEL}`,
                               pillar.active ? "hoje ✓" : "", progress));
         }
       } else if (!assessment.focus) {
@@ -955,14 +1240,15 @@
         card.append(action("Fazer avaliação", openAssessment, "white"));
         cards.push(card);
       } else {
-        const values = Object.values(assessment.scores);
-        const average = values.reduce((sum, value) => sum + value, 0) / values.length;
-        cards.push(rateCard("✦ Geral", `${fmt.format(average)}/5`, `foco: ${assessment.focus}`, average / 5, true));
+        // The 1–5 self-assessment only picks the focus/strong pillars; progress is shown as level out of 1000.
+        const average = pillars.reduce((sum, pillar) => sum + pillar.level, 0) / pillars.length;
+        cards.push(rateCard("✦ Geral · nível médio", `${fmt.format(average)}/${MAX_LEVEL}`,
+                            `foco: ${assessment.focus}`, average / MAX_LEVEL, true));
         for (const pillar of pillars) {
-          const score = assessment.scores[pillar.name];
           const chip = pillar.name === assessment.focus ? "foco"
             : assessment.strengths.includes(pillar.name) ? "forte" : "";
-          cards.push(rateCard(`${look(pillar.name)[0]} ${pillar.name}`, `${score}/5`, chip, score / 5));
+          cards.push(rateCard(`${look(pillar.name)[0]} ${pillar.name}`, `${fmt.format(pillar.level)}/${MAX_LEVEL}`,
+                              chip, pillar.level / MAX_LEVEL));
         }
       }
       $("ratings").replaceChildren(...cards);
@@ -1077,9 +1363,12 @@
         + (next.synchronized ? "Sistema sincronizado ✓" : "sincronização pendente")
         + ` · ${program.phase}` + (program.hard_mode ? " · Modo Difícil" : "");
       $("daily").className = next.synchronized ? "small synced" : "small muted";
+      renderPenalty(next);
       const p = next.protocol;
       $("protocol").textContent = `Antissabotagem ${p.done}/${p.total} · ciclo ${p.cycle}  ·  Novas Experiências: toque em +`;
       renderMissions();
+      renderCalisthenics();
+      renderNutrition();
       renderRatings();
       radar(next.pillars);
       const expanded = new Set([...$("pillars").querySelectorAll("details[open]")].map(el => el.dataset.name));
@@ -1087,10 +1376,10 @@
         const detail = document.createElement("details");
         detail.dataset.name = pillar.name;
         detail.open = expanded.has(pillar.name);
-        detail.append(node("summary", `${look(pillar.name)[0]} ${pillar.name} · NV ${fmt.format(pillar.level)}`,
+        detail.append(node("summary", `${look(pillar.name)[0]} ${pillar.name} · NV ${fmt.format(pillar.level)}/${MAX_LEVEL}`,
                            pillar.active ? "synced" : ""));
         for (const skill of pillar.skills) {
-          detail.append(node("p", `${skill.name} · NV ${skill.level} · ${skill.xp} XP`, "skill muted small"));
+          detail.append(node("p", `${skill.name} · NV ${skill.level}/${MAX_LEVEL} · ${skill.xp} XP`, "skill muted small"));
         }
         return detail;
       }));
@@ -1421,11 +1710,17 @@
         coachAI = false;
         $("coach-mode").textContent = "Modo roteiro";
         $("coach-mode").classList.remove("on");
-        say(`${result.error || "IA desativada."} Seguindo no modo roteiro.`);
-        coachAnswers = [coachHistory[0].text.slice(0, 200)];
-        say(COACH_QUESTIONS[1]);
-        $("coach-input").focus();
-        return;
+        if (result.mode === "contextual") {
+          coachHistory.push({ role: "model", text: result.reply });
+          say(result.reply);
+          if (!result.step) { $("coach-input").focus(); return; }
+          $("coach-form").hidden = true;
+          $("coach-run").hidden = false;
+          $("coach-go").focus();
+          try { show(await api("/api/status")); } catch (error) { report(error, "coach-message"); }
+          return;
+        }
+        say(`${result.error || "IA desativada."}`);
       }
       coachHistory.push({ role: "model", text: result.reply });
       say(result.reply);
@@ -1441,7 +1736,7 @@
 
     async function coachReply(text) {
       say(text, "me");
-      if (coachAI) return coachAsk(text);
+      if (coachAI || coachAnswers.length === 0 || coachHistory.length) return coachAsk(text);
       if (coachAnswers.length === 2 && text.split(/\s+/).length > 14 && !coachNudged) {
         coachNudged = true;
         say("Isso ainda parece grande. Consegue cortar para algo que caiba em 5 minutos?");
@@ -1495,8 +1790,80 @@
     $("focus-now").addEventListener("click", focusNow);
     $("app-focus").addEventListener("click", focusNow);
     $("app-journal").addEventListener("click", () => setView("journal"));
+    $("app-nutrition").addEventListener("click", () => setView("nutrition"));
+    for (const tab of document.querySelectorAll("[data-meal]")) {
+      tab.addEventListener("click", () => {
+        mealType = tab.dataset.meal;
+        for (const other of document.querySelectorAll("[data-meal]"))
+          other.setAttribute("aria-selected", String(other === tab));
+        renderNutrition();
+      });
+      tab.setAttribute("aria-selected", String(tab.dataset.meal === mealType));
+    }
     $("app-assessment").addEventListener("click", openAssessment);
     $("app-protocol").addEventListener("click", () => { missionTab = "todo"; setView("today"); if (state) renderMissions(); });
+    $("nutrition-limit-save").addEventListener("click", async () => {
+      const limit = Number($("nutrition-limit").value);
+      if (await mutate(() => api("/api/nutrition/limit", "PUT", { limit }), () => {}, "nutrition-message"))
+        $("nutrition-message").textContent = "Limite atualizado.";
+    });
+    async function lookupBarcode(code) {
+      const clean = String(code || "").replace(/\D/g, "");
+      if (clean.length < 8 || clean.length > 14) {
+        report(new Error("Informe um código de barras com 8 a 14 números."), "nutrition-message");
+        return;
+      }
+      $("barcode-code").value = clean;
+      $("food-note").textContent = "Consultando Open Food Facts…";
+      try {
+        const item = await api(`/api/nutrition/barcode/${clean}`, "GET", undefined, 15000);
+        foodDraft = [item];
+        $("food-note").textContent = "Produto encontrado. Confirme a porção antes de registrar.";
+        renderFoodReview();
+      } catch (error) {
+        report(error, "nutrition-message");
+      }
+    }
+    $("barcode-lookup").addEventListener("click", () => lookupBarcode($("barcode-code").value));
+    $("barcode-photo").addEventListener("change", async () => {
+      const file = $("barcode-photo").files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      $("barcode-preview").src = url;
+      $("barcode-preview").hidden = false;
+      if (!("BarcodeDetector" in window)) {
+        $("food-note").textContent = "Este navegador não lê código por imagem. Digite os números abaixo.";
+        return;
+      }
+      try {
+        const detector = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] });
+        const bitmap = await createImageBitmap(file);
+        const codes = await detector.detect(bitmap);
+        bitmap.close();
+        if (!codes.length) throw new Error("Código não identificado. Aproxime, ilumine e fotografe novamente, ou digite os números.");
+        await lookupBarcode(codes[0].rawValue);
+      } catch (error) {
+        report(error, "nutrition-message");
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    });
+    $("food-add").addEventListener("click", () => {
+      foodDraft.push({ name: "", amount: "porção", grams: 100, kcal: 0, estimate: true,
+        confidence: "manual", source: "manual", per100: { kcal: 0, protein_g: 0, carbs_g: 0,
+        fat_g: 0, saturated_fat_g: 0, fiber_g: 0, sugars_g: 0, added_sugars_g: 0, sodium_mg: 0 } });
+      renderFoodReview();
+    });
+    $("food-save").addEventListener("click", async () => {
+      const saved = await mutate(() => api("/api/nutrition/meals", "POST",
+        { items: foodDraft, meal_type: mealType }),
+        () => {}, "nutrition-message");
+      if (saved) {
+        $("nutrition-message").textContent = "Refeição registrada ✓";
+        foodDraft = [];
+        $("food-review").hidden = true;
+      }
+    });
     $("focus-short").addEventListener("click", () => startFocus(2));
     $("focus-long").addEventListener("click", () => startFocus(15));
     $("focus-stop").addEventListener("click", () => {
@@ -1564,6 +1931,7 @@
       tickCoach();
     });
     $("coach-close").addEventListener("click", () => $("coach-dialog").close());
+    $("demo-close").addEventListener("click", () => $("exercise-demo").close());
     $("coach-dialog").addEventListener("close", resetCoachClock);
     $("hard").addEventListener("change", async () => {
       const enabled = $("hard").checked;
@@ -1748,6 +2116,7 @@
     setView("today");
     if (OFFLINE) {
       token = "offline";
+      $("connection").textContent = "Modo offline // iniciando banco local";
     } else if (!pairFromLink()) {
       try {
         const saved = localStorage.getItem(key) || "";
@@ -1757,8 +2126,17 @@
       }
     }
     $("pair-panel").hidden = !!token;
-    refresh();
+    if (OFFLINE) {
+      NexusEngine.api("/api/status").then(show).catch(error => report(error));
+    } else {
+      refresh();
+    }
     if (!token) startPairing();
+    if (!OFFLINE && !token) {
+      $("backup-open").href = OFFLINE_URL;
+      $("backup-open").hidden = false;
+      $("backup-open").textContent = "Abrir versão independente do celular ↗";
+    }
     $("pair-retry").addEventListener("click", startPairing);
     $("scan").addEventListener("click", () => {
       $("scan-file").value = "";
