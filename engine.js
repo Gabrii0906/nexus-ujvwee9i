@@ -150,7 +150,13 @@
       let raw = null;
       try { raw = storage ? storage.getItem(STORAGE_KEY) : null; } catch { raw = null; }
       if (raw) {
-        try { state = normalize(JSON.parse(raw)); } catch { state = null; }
+        try {
+          state = normalize(JSON.parse(raw));
+          const untouched = state.skill.every(item => item.xp === 0)
+            && state.completion.length === 0 && state.daily_bonus.length === 0
+            && state.meals.length === 0 && !state.profile;
+          if (untouched && D.INITIAL_BACKUP) state = normalize(D.INITIAL_BACKUP);
+        } catch { state = null; }
       }
       if (state) return state;
       if (D.INITIAL_BACKUP) {
