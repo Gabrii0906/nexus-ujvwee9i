@@ -152,6 +152,10 @@
       if (raw) {
         try { state = normalize(JSON.parse(raw)); } catch { state = null; }
       }
+      if (state) return state;
+      if (D.INITIAL_BACKUP) {
+        try { state = normalize(D.INITIAL_BACKUP); } catch { state = null; }
+      }
       return state || (state = freshState(today()));
     }
 
